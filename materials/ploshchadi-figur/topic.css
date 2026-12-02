@@ -1,0 +1,37 @@
+/* Сетка клеток на живой доске (шаг 1) */
+svg .pf-bg-gl { stroke: var(--ink); stroke-width: 1.5; opacity: .2; }
+
+/* Чертежи задач (viewBox 400 × 260 и 400 × 250 для клеток) */
+.pf-task { display: block; width: 100%; max-width: 390px; max-height: 250px; margin: 5px auto; }
+svg .pf-fill { fill: var(--a-soft); fill-opacity: .55; stroke: var(--ink); stroke-width: 3.5; stroke-linejoin: round; }
+svg .pf-h { fill: none; stroke: var(--b); stroke-width: 3.5; stroke-dasharray: 9 6; stroke-linecap: round; }
+svg .pf-ext { fill: none; stroke: var(--soft); stroke-width: 2.5; stroke-dasharray: 8 6; stroke-linecap: round; }
+svg .pf-alt { fill: none; stroke: var(--ink); stroke-width: 2.5; stroke-dasharray: 5 5; stroke-linecap: round; }
+svg .pf-m { fill: none; stroke: var(--ink); stroke-width: 2.2; }
+svg .pf-p { fill: var(--ink); }
+svg .pf-gbg { fill: var(--surface); stroke: var(--line); stroke-width: 1.5; }
+svg .pf-gl { stroke: var(--ink); stroke-width: 1.1; opacity: .28; }
+svg .pf-n, svg .pf-v { paint-order: stroke; stroke: var(--bg); stroke-width: 6px; stroke-linejoin: round; }
+svg .pf-n { font-size: 30px; font-weight: 800; }
+svg .pf-v { font-size: 28px; font-weight: 700; font-style: italic; }
+svg .pf-hl { fill: var(--b); }
+svg .pf-acc { fill: var(--accent); }
+#home .pf-q { font-size: clamp(20px, 3vw, 26px); line-height: 1.4; margin: 10px 0; }
+
+/* Лист A4 */
+.sheet .tasks { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3mm; }
+.sheet .task p { margin: 1mm 0; font-size: 11.5pt; line-height: 1.25; }
+.sheet .pf-task { height: 27mm; max-height: 27mm; margin: 0 auto 1mm; }
+.sheet .cells { height: 10mm; }
+.sheet svg { --ink: #000; --bg: #fff; --b: #000; --accent: #000; --a-soft: #E5E7EB; }
+
+/* Два варианта на листе */
+.half .tasks { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.half .task { position: relative; }
+.half .task .no { position: absolute; left: 0; top: 0; }
+.half .pf-task { height: 19mm; max-height: 19mm; margin: 0 auto; }
+.half .task p { font-size: 9.5pt; line-height: 1.1; margin: .5mm 0; }
+.half .cells { display: none; }
+
+/* С местом для решения: четыре задачи в ряд, чтобы лист оставался компактным */
+.page:not(.compact) .sheet .tasks { grid-template-columns: repeat(4, minmax(0, 1fr)); }
