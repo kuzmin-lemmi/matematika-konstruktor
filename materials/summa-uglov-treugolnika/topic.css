@@ -1,0 +1,41 @@
+/* Три различимых цвета секторов углов на живой доске (работают в светлой и тёмной темах) */
+svg .su-sec-a { fill: var(--a-soft); fill-opacity: .88; stroke: var(--accent); stroke-width: 3; }
+svg .su-sec-b { fill: var(--b-soft); fill-opacity: .92; stroke: var(--b); stroke-width: 3; }
+svg .su-sec-c { fill: #E7D28B; fill-opacity: .72; stroke: #8F6B1A; stroke-width: 3; }
+:root[data-theme="dark"] svg .su-sec-c { fill: #6B5724; fill-opacity: .85; stroke: #F0CF7A; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) svg .su-sec-c { fill: #6B5724; fill-opacity: .85; stroke: #F0CF7A; }
+}
+svg .su-sec-ghost { fill: none; stroke: var(--soft); stroke-width: 2.5; stroke-dasharray: 8 6; }
+
+/* Чертежи задач (viewBox 400 × 260) */
+.su-task { display: block; width: 100%; max-width: 390px; max-height: 250px; margin: 5px auto; }
+svg .su-fill { fill: var(--a-soft); fill-opacity: .38; stroke: var(--ink); stroke-width: 3.5; stroke-linejoin: round; }
+svg .su-l { fill: none; stroke: var(--ink); stroke-width: 3.5; stroke-linecap: round; }
+svg .su-m { fill: none; stroke: var(--ink); stroke-width: 2.2; }
+svg .su-hl-s { stroke: var(--b); stroke-width: 2.6; }
+svg .su-tick { stroke: var(--b); stroke-width: 3.2; stroke-linecap: round; }
+svg .su-n, svg .su-v { paint-order: stroke; stroke: var(--bg); stroke-width: 6px; stroke-linejoin: round; }
+svg .su-n { font-size: 28px; font-weight: 800; }
+svg .su-v { font-size: 28px; font-weight: 700; font-style: italic; }
+svg .su-hl { fill: var(--b); }
+#home .su-q { font-size: clamp(20px, 3vw, 26px); line-height: 1.4; margin: 10px 0; }
+
+/* Лист A4 */
+.sheet .tasks { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3mm; }
+.sheet .task p { margin: 1mm 0; font-size: 11.5pt; line-height: 1.25; }
+.sheet .su-task { height: 27mm; max-height: 27mm; margin: 0 auto 1mm; }
+.sheet .cells { height: 10mm; }
+.sheet svg { --ink: #000; --bg: #fff; --b: #000; --accent: #000; --a-soft: #E5E7EB; }
+
+/* Два варианта на листе */
+.half .tasks { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.half .task { position: relative; }
+.half .task:has(svg) .no { position: absolute; left: 0; top: 0; }
+.half .task:not(:has(svg)) p { display: inline; }
+.half .su-task { height: 19mm; max-height: 19mm; margin: 0 auto; }
+.half .task p { font-size: 9.5pt; line-height: 1.1; margin: .5mm 0; }
+.half .cells { display: none; }
+
+/* С местом для решения */
+.page:not(.compact) .sheet .tasks { grid-template-columns: repeat(4, minmax(0, 1fr)); }
