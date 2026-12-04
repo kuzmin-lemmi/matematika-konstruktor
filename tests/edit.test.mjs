@@ -121,6 +121,43 @@ test(`${PILOT}: надпись на чертеже правится и пере�
   assert.ok(label(), '«Как было» вернуло надпись');
 });
 
+// Второй круг пилота (2026-12-04): геометрия с живой доской. Надпись, которая не зависит от положения
+// ручки (имя вершины, подпись), правится и остаётся при перетаскивании; правка видна в скачанном уроке.
+for (const slug of ['ploshchadi-figur', 'summa-uglov-treugolnika'].filter(s => SLUGS.includes(s))) {
+  test(`${slug}: надпись живого чертежа правится и переживает движение ручки`, t => {
+    const m = loadHtml(buildMaterial(slug), { query: '?mode=board', slug });
+    t.after(m.close);
+    const { APP: A, document: d } = m.window;
+    const texts = () => [...d.querySelectorAll('#bStage text')];
+    let found = null;
+    for (let i = 0; i < A.board.steps.length && !found; i++) {
+      A.board.go(i, 0);
+      const h = A.board.handles[0];
+      if (!h) continue;
+      const before = texts().map(x => x.textContent);
+      A.board.drag(h.id, { x: h.at.x + 30, y: h.at.y - 20 });
+      const after = new Set(texts().map(x => x.textContent));
+      A.board.go(i, 0);
+      const keep = before.find(s => s.trim() && !/\d/.test(s) && after.has(s));   // надписи с числами меняются при движении
+      if (keep) found = { i, keep };
+    }
+    assert.ok(found, 'есть шаг с ручкой и постоянной надписью');
+    A.board.go(found.i, 0);
+    A.edit.toggle(true);
+    const el = texts().find(x => x.textContent === found.keep), key = el.getAttribute('data-ed');
+    assert.ok(key, 'надпись чертежа доступна для правки');
+    A.edit.svg(key, 'моя надпись');
+    const mine = () => texts().find(x => x.textContent === 'моя надпись');
+    assert.ok(mine(), 'надпись учителя на чертеже');
+    const h = A.board.handles[0];
+    A.board.drag(h.id, { x: h.at.x + 30, y: h.at.y - 20 });
+    assert.ok(mine(), 'ручку подвинули — правка на месте');
+    A.edit.revert(key);
+    assert.ok(texts().find(x => x.textContent === found.keep), '«Как было» вернуло надпись');
+    assert.deepEqual(m.errors.map(e => e.message), []);
+  });
+}
+
 // ---------- этап 2: скачанный урок, файл правок, ссылка ----------
 const pilotHTML = buildMaterial(PILOT);
 const openPilot = (t, html = pilotHTML, { query = '?mode=board', storage = {}, url } = {}) => {
