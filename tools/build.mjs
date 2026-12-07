@@ -6,6 +6,7 @@
 import { readFileSync, writeFileSync, existsSync, readdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { ROOT, readConfig, outFile, materialDir, isSlug } from './paths.mjs';
+import { buildLegacy, legacySlugs } from './legacy.mjs';
 
 const CORE = join(ROOT, 'core');
 // порядок важен только для кода, который выполняется сразу при загрузке: тема — после общих функций,
@@ -23,6 +24,7 @@ const put = (s, mark, value) => s.split(mark).join(value);
 
 // dir — другая папка темы (тест-контракт так проверяет заготовку templates/new-material)
 export function buildMaterial(slug, dir = materialDir(slug)) {
+  if (dir === materialDir(slug) && !existsSync(dir) && legacySlugs().includes(slug)) return buildLegacy(slug);
   if (!existsSync(dir)) throw new Error(`Нет темы materials/${slug}/. Создай её: npm run new -- ${slug}`);
   const meta = JSON.parse(read(join(dir, 'material.json')));
   const missing = REQUIRED_META.filter(k => !meta[k]);
@@ -86,7 +88,7 @@ const arg = (name) => { const i = process.argv.indexOf(name); return i > 0 ? pro
 if (process.argv[1] && resolve(process.argv[1]) === resolve(import.meta.filename)) {
   const skip = new Set([arg('--site'), arg('--out')]);
   let slugs = process.argv.slice(2).filter(a => !a.startsWith('--') && !skip.has(a));
-  if (process.argv.includes('--all')) slugs = readdirSync(join(ROOT, 'materials')).filter(isSlug);
+  if (process.argv.includes('--all')) slugs = [...new Set([...readdirSync(join(ROOT, 'materials')).filter(isSlug), ...legacySlugs()])];
   if (!slugs.length) { console.error('Укажи тему: npm run build -- <slug>   или   npm run build -- --all'); process.exit(1); }
   const out = arg('--out');
   if (out && slugs.length > 1) { console.error('--out — только для одной темы'); process.exit(1); }
