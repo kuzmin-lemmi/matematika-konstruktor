@@ -757,7 +757,9 @@ function buildSteps(e1, e2) {
 function boardNumbers(random) {
   if (!random) {
     const saved = !B.e && edExample();
-    const pair = x => Array.isArray(x) && x.length === 2 && x.every(f => f && Number.isInteger(f.n) && Number.isInteger(f.d) && f.d > 0);
+    const pair = x => Array.isArray(x) && x.length === 2 && x.every(f =>
+      Number.isInteger(f?.n) && Number.isInteger(f.d) && f.n > 0 && f.n < f.d && f.d <= CONFIG.maxDen
+    ) && lcm(x[0].d, x[1].d) <= CONFIG.board.maxLcm;
     [B.e1, B.e2] = pair(saved?.e1) && pair(saved?.e2) ? [saved.e1, saved.e2] : [CONFIG.board.first, CONFIG.board.second];
   }
   else {
