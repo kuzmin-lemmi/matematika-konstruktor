@@ -12,6 +12,7 @@ import { join } from 'node:path';
 import { createHash } from 'node:crypto';
 import { ROOT, readConfig, outFile, materialDir, isSlug } from './paths.mjs';
 import { buildMaterial } from './build.mjs';
+import { legacySlugs } from './legacy.mjs';
 import { frozen, snapVersioned, snapLegacy } from './snapshot.mjs';
 import { publicationFiles, foreignFiles } from './publication-files.mjs';
 
@@ -48,10 +49,12 @@ if (MODE === 'publish' && !APPROVED) {
   fail('Публикация без флага --approved не запускается. Сначала покажи материал автору (npm run show -- ' + slug +
     ') и дождись явного «одобряю / публикуй» в чате, потом: npm run publish -- ' + slug + ' --approved');
 }
-if (!existsSync(materialDir(slug))) fail(`Нет темы materials/${slug}/ в конструкторе.`);
+const legacy = !existsSync(materialDir(slug)) && legacySlugs().includes(slug);
+if (legacy && MODE === 'publish') fail('Обновление старого урока отправляется обычным PR сайта.');
+if (!legacy && !existsSync(materialDir(slug))) fail(`Нет темы materials/${slug}/ в конструкторе.`);
 const cfg = readConfig();
 const SITE = cfg.site;
-const title = JSON.parse(readFileSync(join(materialDir(slug), 'material.json'), 'utf8')).title;
+const title = legacy ? slug : JSON.parse(readFileSync(join(materialDir(slug), 'material.json'), 'utf8')).title;
 
 // ---------- 1. Локальная папка сайта (без предварительного fetch/merge) ----------
 step('Сайт: проверяю локальную рабочую папку');
@@ -93,9 +96,9 @@ if (!existsSync(posterJpg) || !existsSync(posterDark) || posterSource?.source !=
   writeFileSync(posterStamp, JSON.stringify({ source: sourceHash, light: hash(readFileSync(posterJpg).toString('base64')), dark: hash(readFileSync(posterDark).toString('base64')) }));
 }
 if (field('poster') !== `posts/${slug}.jpg`) problems.push(`нет poster: posts/${slug}.jpg`);
-if (/^\s*-\s*\{\s*kind:\s*oge/m.test(card) === false && /^const\s+OGE_V1\b/m.test(readFileSync(join(materialDir(slug), 'topic.js'), 'utf8')))
+if (!legacy && /^\s*-\s*\{\s*kind:\s*oge/m.test(card) === false && /^const\s+OGE_V1\b/m.test(readFileSync(join(materialDir(slug), 'topic.js'), 'utf8')))
   problems.push('у темы есть бланк ОГЭ — добавь в карточку: sheets: - { kind: oge, label: "Бланк ОГЭ" }');
-for (const f of readdirSync(join(ROOT, 'materials', slug))) if (/ЗАМЕНИ/.test(readFileSync(join(materialDir(slug), f), 'utf8'))) problems.push(`materials/${slug}/${f}: остались пометки «ЗАМЕНИ»`);
+for (const f of legacy ? [] : readdirSync(materialDir(slug))) if (/ЗАМЕНИ/.test(readFileSync(join(materialDir(slug), f), 'utf8'))) problems.push(`materials/${slug}/${f}: остались пометки «ЗАМЕНИ»`);
 const siteTest = join(SITE, 'tests', `${slug}.test.mjs`);
 if (!existsSync(siteTest)) problems.push(`нет теста темы на сайте tests/${slug}.test.mjs (независимое решение)`);
 if (problems.length) fail('Материал не готов к публикации:\n  ' + problems.join('\n  '));
