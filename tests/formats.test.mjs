@@ -117,19 +117,20 @@ for (const slug of SLUGS) {
     assert.equal(JSON.stringify(B.steps.map(s => [typeof s.q === 'function' ? 'f' : s.q, typeof s.a === 'function' ? 'f' : s.a])), before);
   });
 
-  test(`${slug}: ключ кодового слова — буквы-ловушки с расшифровкой ошибок`, t => {
+  test(`${slug}: ключ кодового слова — номер варианта, ответы и слово`, t => {
     const { window: w } = open(t, '?mode=print');
     const A = w.APP;
     for (let i = 0; i < 30; i++) {
       const v = A.makeVariant(1000 + i * 293), html = A.SHEETS.word.key([v]), box = w.document.createElement('div');
       box.innerHTML = html;
-      const legend = [...box.querySelectorAll('.diag li')].map(li => li.textContent);
-      const names = Object.values(A.CATS || w.eval('CATS')).map(c => c[0]);
-      for (const name of legend) assert.ok(names.includes(name), `расшифровка — название ошибки из CATS: ${name}`);
-      const cells = [...box.querySelectorAll('tbody tr, tr')].pop().querySelectorAll('td');
-      for (const sup of box.querySelectorAll('.trp sup')) assert.ok(+sup.textContent >= 1 && +sup.textContent <= legend.length, 'номер ошибки есть в расшифровке');
-      for (const trp of box.querySelectorAll('.trp')) for (const ch of trp.textContent.replace(/[0-9\s]/g, '')) assert.ok(v.bank.some(b => b.letter === ch), `буква ${ch} есть в таблице букв`);
-      assert.ok(cells.length >= v.tasks.length);
+      assert.equal(box.querySelector('.trp, .diag'), null);
+      const cells = [...box.querySelectorAll('tbody td')].map(cell => cell.innerHTML);
+      const expected = [v.label, ...v.tasks.map(task => A.TYPES[task.type].keyHTML(task)), `<b>${v.word}</b>`];
+      assert.deepEqual(cells, expected.map(html => {
+        const el = w.document.createElement('td');
+        el.innerHTML = html;
+        return el.innerHTML;
+      }));
     }
   });
 
